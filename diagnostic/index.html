@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5GMW5RDL');</script>
+<!-- End Google Tag Manager -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAPEM — Diagnostic Nuisibles</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rouge: #C0392B;
+    --rouge-light: #FADBD8;
+    --orange: #D35400;
+    --orange-light: #FAE5D3;
+    --vert: #1A7A4A;
+    --vert-light: #D5F0E0;
+    --noir: #1A1A1A;
+    --gris: #6B7280;
+    --gris-light: #F4F4F4;
+    --blanc: #FFFFFF;
+    --border: #E5E7EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F8F6F1;
+    min-height: 100vh;
+    color: var(--noir);
+  }
+  .header {
+    background: var(--noir);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    color: var(--blanc);
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+  }
+  .logo span { color: #E74C3C; }
+  .header-sub {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+
+  /* ÉCRAN 0 — Choix nuisible */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    color: var(--noir);
+  }
+  .page-sub {
+    font-size: 0.95rem;
+    color: var(--gris);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+  .nuisible-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .nuisible-card {
+    background: var(--blanc);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .nuisible-card:hover {
+    border-color: var(--noir);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .nuisible-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+  .nuisible-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--noir);
+    line-height: 1.3;
+  }
+  .nuisible-desc {
+    font-size: 0.72rem;
+    color: var(--gris);
+    line-height: 1.4;
+  }
+  .badge-gratuit {
+    display: inline-block;
+    background: var(--noir);
+    color: var(--blanc);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  /* QUESTIONS */
+  .question-header {
+    margin-bottom: 2rem;
+  }
+  .question-nuisible {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .q-icon { font-size: 1.4rem; }
+  .q-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gris);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--noir);
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+
+  /* PHOTO UPLOAD */
+  .photo-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--blanc);
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo-zone:hover { border-color: var(--noir); }
+  .photo-zone.has-photo { border-color: var(--vert); border-style: solid; padding: 0; }
+  .photo-zone img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+  }
+  .photo-zone-text { pointer-events: none; }
+  .photo-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .photo-label { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.25rem; }
+  .photo-sub { font-size: 0.8rem; color: var(--gris); }
+  #photoInput { display: none; }
+
+  /* QUESTIONS */
+  .question-block {
+    background: var(--blanc);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .question-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .option-btn {
+    border: 1.5px solid var(--border);
+    background: var(--blanc);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--noir);
+    text-align: left;
+    line-height: 1.3;
+  }
+  .option-btn:hover { border-color: var(--noir); background: var(--gris-light); }
+  .option-btn.selected { border-color: var(--noir); background: var(--noir); color: var(--blanc); }
+
+  /* ANALYSE */
+  .analyse-screen {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--noir);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .analyse-label {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .analyse-sub { font-size: 0.85rem; color: var(--gris); }
+
+  /* VERDICT */
+  .verdict-card {
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  .verdict-card.sain { background: var(--vert-light); border: 2px solid var(--vert); }
+  .verdict-card.suspect { background: var(--orange-light); border: 2px solid var(--orange); }
+  .verdict-card.infeste { background: var(--rouge-light); border: 2px solid var(--rouge); }
+  .verdict-emoji { font-size: 3rem; margin-bottom: 0.75rem; }
+  .verdict-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .verdict-card.sain .verdict-label { color: var(--vert); }
+  .verdict-card.suspect .verdict-label { color: var(--orange); }
+  .verdict-card.infeste .verdict-label { color: var(--rouge); }
+  .verdict-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #374151;
+  }
+  .verdict-detail {
+    background: var(--blanc);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #374151;
+  }
+  .verdict-detail strong { color: var(--noir); }
+
+  /* FORMULAIRE CONTACT */
+  .contact-block {
+    background: var(--noir);
+    border-radius: 20px;
+    padding: 1.75rem;
+    color: var(--blanc);
+    margin-bottom: 1.5rem;
+  }
+  .contact-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 0.4rem;
+  }
+  .contact-sub {
+    font-size: 0.82rem;
+    color: #9CA3AF;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .contact-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .form-input {
+    background: #2D2D2D;
+    border: 1px solid #404040;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--blanc);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input::placeholder { color: #6B7280; }
+  .form-input:focus { border-color: #9CA3AF; }
+  .cadeau-badge {
+    background: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: #D1D5DB;
+    margin-bottom: 0.25rem;
+  }
+  .cadeau-badge .cadeau-icon { font-size: 1.1rem; }
+
+  /* BOUTONS */
+  .btn-primary {
+    width: 100%;
+    background: var(--noir);
+    color: var(--blanc);
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { background: #333; }
+  .btn-primary:disabled { background: #9CA3AF; cursor: not-allowed; }
+  .btn-primary.rouge { background: var(--rouge); }
+  .btn-primary.rouge:hover { background: #A93226; }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--gris);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-secondary:hover { border-color: var(--noir); color: var(--noir); }
+
+  /* SUCCÈS */
+  .success-screen { text-align: center; padding: 3rem 1rem; }
+  .success-circle {
+    width: 72px;
+    height: 72px;
+    background: var(--vert-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  /* FOOTER */
+  .footer-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--gris);
+    margin-top: 2rem;
+    line-height: 1.6;
+  }
+  .certibiocide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    color: #9CA3AF;
+  }
+
+  @media (max-width: 480px) {
+    .nuisible-grid { grid-template-columns: 1fr; }
+    .options { grid-template-columns: 1fr; }
+    .page-title { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5GMW5RDL" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="header">
+  <div class="logo">ZAP<span>EM</span></div>
+  <div class="header-sub">Diagnostic Nuisibles — 100% Gratuit</div>
+</div>
+
+<div class="container">
+
+  <!-- ÉCRAN 0 : Choix nuisible -->
+  <div class="screen active" id="screen-home">
+    <span class="badge-gratuit">Diagnostic gratuit</span>
+    <h1 class="page-title">Quel est votre problème ?</h1>
+    <p class="page-sub">Obtenez un diagnostic en 2 minutes et découvrez si vous avez besoin d'une intervention professionnelle.</p>
+    <div class="nuisible-grid">
+      <div class="nuisible-card" onclick="startDiag('punaises')">
+        <div class="nuisible-icon">🛏️</div>
+        <div class="nuisible-label">Punaises de lit</div>
+        <div class="nuisible-desc">Démangeaisons, traces sur draps</div>
+      </div>
+      <div class="nuisible-card" onclick="startDiag('rongeurs')">
+        <div class="nuisible-icon">🐀</div>
+        <div class="nuisible-label">Rongeurs</div>
+        <div class="nuisible-desc">Rats, souris, bruits nocturnes</div>
+      </div>
+      <div class="nuisible-card" onclick="startDiag('cafards')">
+        <div class="nuisible-icon">🪳</div>
+        <div class="nuisible-label">Cafards</div>
+        <div class="nuisible-desc">Blattes, insectes cuisine / cave</div>
+      </div>
+    </div>
+    <div class="footer-note">
+      Diagnostic réalisé par intelligence artificielle · Résultat immédiat<br>
+      <span class="certibiocide">🛡️ ZAPEM · Techniciens certifiés Certibiocide · Puy-de-Dôme</span>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 1 : Questions + Photo -->
+  <div class="screen" id="screen-questions">
+    <div class="question-header">
+      <div class="question-nuisible">
+        <span class="q-icon" id="q-icon"></span>
+        <span class="q-name" id="q-name"></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <h1 class="page-title" id="q-title">Diagnostic en cours</h1>
+      <p class="page-sub" id="q-subtitle">Répondez aux questions pour obtenir votre diagnostic.</p>
+    </div>
+
+    <!-- Zone photo (punaises + cafards) -->
+    <div id="photo-section" style="display:none;">
+      <div class="photo-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+        <div class="photo-zone-text">
+          <div class="photo-icon">📸</div>
+          <div class="photo-label">Prenez ou importez une photo</div>
+          <div class="photo-sub">Matelas, lattes, mur, literie...</div>
+        </div>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+    </div>
+
+    <!-- Questions dynamiques -->
+    <div id="questions-container"></div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button class="btn-secondary" onclick="goHome()">← Retour</button>
+      <button class="btn-primary" id="btn-analyser" onclick="analyser()" disabled>
+        Analyser mon problème →
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Analyse en cours -->
+  <div class="screen" id="screen-analyse">
+    <div class="analyse-screen">
+      <div class="spinner"></div>
+      <div class="analyse-label">Analyse en cours...</div>
+      <div class="analyse-sub" id="analyse-step">Traitement de votre diagnostic</div>
+    </div>
+  </div>
+
+
+  <!-- ÉCRAN 2B : Capture lead AVANT le verdict -->
+  <div class="screen" id="screen-capture">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:2.5rem;margin-bottom:12px">🔍</div>
+      <h2 class="page-title" style="font-size:1.6rem;margin-bottom:8px">Votre diagnostic est prêt !</h2>
+      <p class="page-sub" style="margin-bottom:0">Pour recevoir votre résultat complet et être rappelé par un expert, laissez vos coordonnées ci-dessous.</p>
+    </div>
+    <div class="contact-block" style="margin-bottom:1rem">
+      <div class="contact-title" id="capture-title">Recevoir mon diagnostic</div>
+      <div class="contact-sub">Gratuit · Sans engagement · Réponse sous 30 min</div>
+      <div class="cadeau-badge" id="capture-cadeau" style="display:none;">
+        <span class="cadeau-icon" id="capture-cadeau-icon"></span>
+        <span id="capture-cadeau-text"></span>
+      </div>
+      <div class="contact-form">
+        <input class="form-input" type="text" id="inp-prenom" placeholder="Votre prénom" />
+        <input class="form-input" type="tel" id="inp-tel" placeholder="Votre numéro de téléphone" />
+        <button class="btn-primary rouge" id="btn-voir-verdict" onclick="soumettreEtVoirVerdict()">
+          Voir mon diagnostic →
+        </button>
+      </div>
+    </div>
+    <button class="btn-secondary" onclick="voirVerdictSansContact()" style="width:100%;font-size:0.8rem;opacity:0.6">
+      Continuer sans laisser mes coordonnées
+    </button>
+  </div>
+
+  <!-- ÉCRAN 3 : Verdict -->
+  <div class="screen" id="screen-verdict">
+    <div id="verdict-card-container"></div>
+    <div class="verdict-detail" id="verdict-detail"></div>
+
+    <!-- Formulaire déplacé vers screen-capture -->
+
+    <div style="display: flex; gap: 1rem;">
+      <button class="btn-secondary" onclick="goHome()" style="flex: 1;">Nouveau diagnostic</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 4 : Succès -->
+  <div class="screen" id="screen-succes">
+    <div class="success-screen">
+      <div class="success-circle">✓</div>
+      <h1 class="page-title">On vous rappelle !</h1>
+      <p class="page-sub" style="margin-bottom: 2rem;">
+        <strong id="succes-prenom"></strong>, votre demande a bien été transmise à notre équipe.<br>
+        Vous serez contacté sous <strong>48h maximum</strong>.
+      </p>
+      <div class="verdict-detail" id="succes-cadeau" style="display:none; text-align: left;"></div>
+      <button class="btn-primary" onclick="goHome()">Faire un autre diagnostic</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Analyse locale — aucune dépendance externe
+
+const NUISIBLES = {
+  punaises: {
+    icon: '🛏️',
+    name: 'Punaises de lit',
+    hasPhoto: true,
+    photoLabel: 'Photo du matelas ou des lattes (optionnel mais recommandé)',
+    questions: [
+      {
+        text: 'Avez-vous des démangeaisons la nuit ou au réveil ?',
+        options: ['Oui, régulièrement', 'Oui, parfois', 'Non, aucune', 'Je ne sais pas']
+      },
+      {
+        text: 'Avez-vous observé des traces de sang ou de petits points noirs sur vos draps ou matelas ?',
+        options: ['Oui, clairement visibles', 'Peut-être, pas sûr', 'Non, rien', 'Je n\'ai pas vérifié']
+      },
+      {
+        text: 'Depuis combien de temps suspectez-vous le problème ?',
+        options: ['Moins d\'une semaine', '1 à 4 semaines', '1 à 3 mois', 'Plus de 3 mois']
+      }
+    ],
+    cadeau: { icon: '🌡️', text: 'Canon à chaleur offert 48h pour traiter vos vêtements et literie (valeur 80€)' }
+  },
+  rongeurs: {
+    icon: '🐀',
+    name: 'Rats / Souris',
+    hasPhoto: false,
+    questions: [
+      {
+        text: 'Entendez-vous des bruits la nuit dans les murs, plafonds ou planchers ?',
+        options: ['Oui, souvent', 'Oui, parfois', 'Non jamais', 'Je ne sais pas']
+      },
+      {
+        text: 'Avez-vous observé des traces de grignotage sur des fils, emballages ou meubles ?',
+        options: ['Oui, plusieurs endroits', 'Oui, un ou deux', 'Non aucune', 'Je n\'ai pas vérifié']
+      },
+      {
+        text: 'Avez-vous trouvé des crottes ?',
+        options: ['Oui, beaucoup', 'Oui, quelques-unes', 'Non aucune', 'Je cherche encore']
+      },
+      {
+        text: 'Avez-vous remarqué une odeur forte et persistante ?',
+        options: ['Oui, très forte', 'Oui, légèrement', 'Non aucune', 'Je ne sais pas']
+      },
+      {
+        text: 'Avez-vous observé des trous ou passages suspects dans les murs ou le sol ?',
+        options: ['Oui, plusieurs', 'Oui, un', 'Non aucun', 'Je n\'ai pas cherché']
+      }
+    ],
+    cadeau: { icon: '🔩', text: 'Pose d\'obturateurs de tuiles offerte pour bloquer les entrées (valeur 150€)' }
+  },
+  cafards: {
+    icon: '🪳',
+    name: 'Cafards / Blattes',
+    hasPhoto: true,
+    photoLabel: 'Photo de la zone infestée : cuisine, salle de bain, cave (optionnel)',
+    questions: [
+      {
+        text: 'Où avez-vous aperçu les cafards ?',
+        options: ['Cuisine / sous évier', 'Salle de bain', 'Cave / cellier', 'Plusieurs pièces']
+      },
+      {
+        text: 'À quel moment les voyez-vous principalement ?',
+        options: ['La nuit uniquement', 'Jour et nuit', 'Le matin', 'De temps en temps']
+      },
+      {
+        text: 'Combien en voyez-vous en même temps ?',
+        options: ['1 ou 2', '3 à 10', 'Plus de 10', 'Difficile à compter']
+      },
+      {
+        text: 'Depuis combien de temps avez-vous ce problème ?',
+        options: ['Moins d\'une semaine', '1 à 4 semaines', '1 à 3 mois', 'Plus de 3 mois']
+      }
+    ],
+    cadeau: { icon: '🪤', text: 'Kit de suivi post-traitement offert + appel de contrôle à J+15 (valeur 40€)' }
+  }
+};
+
+let currentNuisible = null;
+let selectedAnswers = {};
+let photoBase64 = null;
+let analyseResult = null;
+
+function startDiag(type) {
+  currentNuisible = type;
+  selectedAnswers = {};
+  photoBase64 = null;
+  const n = NUISIBLES[type];
+  document.getElementById('q-icon').textContent = n.icon;
+  document.getElementById('q-name').textContent = n.name;
+  document.getElementById('q-title').textContent = 'Votre diagnostic ' + n.name.toLowerCase();
+  document.getElementById('q-subtitle').textContent = 'Répondez aux questions ci-dessous pour obtenir votre analyse.';
+  document.getElementById('photo-section').style.display = n.hasPhoto ? 'block' : 'none';
+  if (n.hasPhoto) {
+    document.getElementById('photoZone').innerHTML = `<div class="photo-zone-text"><div class="photo-icon">📸</div><div class="photo-label">${n.photoLabel}</div><div class="photo-sub">Touchez pour ouvrir l'appareil photo</div></div>`;
+    document.getElementById('photoZone').classList.remove('has-photo');
+  }
+  buildQuestions(type);
+  showScreen('screen-questions');
+  updateProgress();
+}
+
+function buildQuestions(type) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  NUISIBLES[type].questions.forEach((q, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.innerHTML = `
+      <div class="question-text">${qi + 1}. ${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `<button class="option-btn" onclick="selectOption(${qi}, ${oi}, this)">${opt}</button>`).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function selectOption(qi, oi, btn) {
+  selectedAnswers[qi] = { q: NUISIBLES[currentNuisible].questions[qi].text, a: btn.textContent };
+  const parent = btn.closest('.options');
+  parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkAllAnswered();
+}
+
+function checkAllAnswered() {
+  const total = NUISIBLES[currentNuisible].questions.length;
+  const answered = Object.keys(selectedAnswers).length;
+  updateProgress();
+  document.getElementById('btn-analyser').disabled = answered < total;
+}
+
+function updateProgress() {
+  const total = NUISIBLES[currentNuisible] ? NUISIBLES[currentNuisible].questions.length : 1;
+  const answered = Object.keys(selectedAnswers).length;
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function handlePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  // Compresser l'image avant envoi (max 800px, qualité 75%)
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const MAX = 800;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.75);
+      photoBase64 = compressed.split(',')[1];
+      const zone = document.getElementById('photoZone');
+      zone.innerHTML = `<img src="${compressed}" alt="Photo uploadée">`;
+      zone.classList.add('has-photo');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+const WORKER_URL = 'https://green-wildflower-febc.dedalesystem.workers.dev';
+
+async function analyser() {
+  showScreen('screen-analyse');
+  const steps = [
+    'Analyse de vos réponses...',
+    'Évaluation du niveau de risque...',
+    photoBase64 ? 'Analyse de votre photo en cours...' : 'Préparation de votre diagnostic...'
+  ];
+  let si = 0;
+  const stepEl = document.getElementById('analyse-step');
+  const interval = setInterval(() => {
+    si = (si + 1) % steps.length;
+    stepEl.textContent = steps[si];
+  }, 900);
+
+  // Si photo uploadée ET Worker configuré → appel IA
+  const workerConfigured = WORKER_URL && !WORKER_URL.includes('VOTRE_WORKER');
+  
+  if (photoBase64 && workerConfigured) {
+    try {
+      const n = NUISIBLES[currentNuisible];
+      const answers = Object.values(selectedAnswers).map(qa => ({ q: qa.q, a: qa.a }));
+      const resp = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nuisible: n.name,
+          answers: answers,
+          imageBase64: photoBase64,
+          imageMimeType: 'image/jpeg'
+        })
+      });
+      clearInterval(interval);
+      if (resp.ok) {
+        const data = await resp.json();
+        // Le worker retourne déjà le JSON parsé avec les bons champs
+        if (data.verdict && data.titre && data.description) {
+          analyseResult = data;
+          afficherVerdict(analyseResult);
+          return;
+        }
+      }
+    } catch(err) {
+      // Fallback analyse locale si Worker indisponible
+    }
+  }
+
+  // Analyse locale (sans photo ou Worker non configuré)
+  setTimeout(() => {
+    clearInterval(interval);
+    analyseResult = analyserLocalement();
+    afficherVerdict(analyseResult);
+  }, photoBase64 && workerConfigured ? 0 : 2800);
+}
+
+function analyserLocalement() {
+  const answers = Object.values(selectedAnswers).map(qa => qa.a.toLowerCase());
+  const nuisible = currentNuisible;
+  
+  // Score d'infestation : 0 = rien, 10 = infestation sévère
+  let score = 0;
+  let urgence = 'faible';
+
+  if (nuisible === 'punaises') {
+    // Q1: piqûres
+    if (answers[0] && (answers[0].includes('oui') || answers[0].includes('plusieurs'))) score += 3;
+    if (answers[0] && answers[0].includes('peut-être')) score += 1;
+    // Q2: traces
+    if (answers[1] && (answers[1].includes('oui') || answers[1].includes('plusieurs'))) score += 3;
+    if (answers[1] && answers[1].includes('une ou deux')) score += 1;
+    // Q3: insectes vus
+    if (answers[2] && (answers[2].includes('oui') || answers[2].includes('plusieurs'))) score += 4;
+    if (answers[2] && answers[2].includes('un')) score += 2;
+    // Q4: durée
+    if (answers[3] && answers[3].includes('3 mois')) score += 2;
+    if (answers[3] && answers[3].includes('1 à')) score += 1;
+  
+  } else if (nuisible === 'rongeurs') {
+    // Q1: bruits
+    if (answers[0] && answers[0].includes('souvent')) score += 3;
+    if (answers[0] && answers[0].includes('parfois')) score += 1;
+    // Q2: grignotage
+    if (answers[1] && answers[1].includes('plusieurs')) score += 3;
+    if (answers[1] && (answers[1].includes('un') || answers[1].includes('deux'))) score += 1;
+    // Q3: crottes
+    if (answers[2] && answers[2].includes('beaucoup')) score += 4;
+    if (answers[2] && answers[2].includes('quelques')) score += 2;
+    // Q4: odeur
+    if (answers[3] && answers[3].includes('très forte')) score += 2;
+    if (answers[3] && answers[3].includes('légèrement')) score += 1;
+    // Q5: trous
+    if (answers[4] && answers[4].includes('plusieurs')) score += 2;
+    if (answers[4] && answers[4].includes('un')) score += 1;
+  
+  } else if (nuisible === 'cafards') {
+    // Q1: localisation
+    if (answers[0] && answers[0].includes('plusieurs')) score += 3;
+    else score += 1;
+    // Q2: moment
+    if (answers[1] && answers[1].includes('jour et nuit')) score += 3;
+    if (answers[1] && answers[1].includes('nuit')) score += 1;
+    // Q3: quantité
+    if (answers[2] && answers[2].includes('plus de 10')) score += 4;
+    if (answers[2] && (answers[2].includes('3 à') || answers[2].includes('compter'))) score += 2;
+    if (answers[2] && answers[2].includes('1 ou 2')) score += 1;
+    // Q4: durée
+    if (answers[3] && answers[3].includes('3 mois')) score += 2;
+    if (answers[3] && answers[3].includes('1 à')) score += 1;
+  }
+
+  // Déterminer verdict et messages
+  let verdict, titre, description, detail;
+
+  if (score <= 2) {
+    verdict = 'sain';
+    urgence = 'faible';
+    titre = 'Aucun signe détecté';
+    description = 'D\'après vos réponses, les signes d\'une infestation active sont absents ou très légers. Vous pouvez rester vigilant.';
+    detail = 'Continuez à surveiller régulièrement les zones à risque (cuisine, chambres, caves). Si de nouveaux signes apparaissent, n\'hésitez pas à refaire ce diagnostic ou à nous appeler pour un audit gratuit sur place.';
+  } else if (score <= 5) {
+    verdict = 'suspect';
+    urgence = 'moderee';
+    titre = 'Situation suspecte';
+    description = 'Plusieurs indices indiquent une possible présence de nuisibles. Une vérification professionnelle est recommandée avant que la situation s\'aggrave.';
+    detail = 'Les nuisibles se reproduisent rapidement — une colonie peut doubler en quelques semaines. Un diagnostic gratuit sur place par un technicien certifié Certibiocide permettra de confirmer la situation et de définir le traitement adapté si nécessaire.';
+  } else {
+    verdict = 'infeste';
+    urgence = 'elevee';
+    titre = 'Infestation probable';
+    description = 'Vos réponses indiquent une infestation active. Une intervention professionnelle rapide est fortement recommandée pour éviter que le problème ne s\'aggrave.';
+    detail = 'Sans traitement professionnel, la situation va s\'aggraver rapidement. ZAPEM intervient sous 24h à Clermont-Ferrand et dans tout le Puy-de-Dôme. Nos techniciens certifiés Certibiocide établissent un devis gratuit et vous proposent le traitement le plus adapté à votre situation.';
+  }
+
+  return { verdict, titre, description, detail, urgence };
+}
+
+function afficherVerdict(result) {
+  const n = NUISIBLES[currentNuisible];
+  const verdictMap = {
+    sain: { emoji: '✅', label: 'Pas de problème détecté', class: 'sain' },
+    suspect: { emoji: '⚠️', label: 'Situation suspecte', class: 'suspect' },
+    infeste: { emoji: '🚨', label: 'Infestation probable', class: 'infeste' }
+  };
+  const v = verdictMap[result.verdict] || verdictMap.suspect;
+  const container = document.getElementById('verdict-card-container');
+  container.innerHTML = `
+    <div class="verdict-card ${v.class}">
+      <div class="verdict-emoji">${v.emoji}</div>
+      <div class="verdict-label">${result.titre || v.label}</div>
+      <div class="verdict-desc">${result.description}</div>
+    </div>
+  `;
+  const cta = result.verdict !== 'sain' ? 
+    '<div style="margin-top:16px;padding:14px 18px;background:#1B5E20;border-radius:12px;text-align:center"><a href=\'tel:+33621028934\' style=\'color:#fff;font-weight:700;font-size:1rem;text-decoration:none\'>📞 Devis gratuit — 06.21.02.89.34</a><div style=\'color:rgba(255,255,255,.7);font-size:.78rem;margin-top:4px\'>Réponse sous 30 min · Sans engagement</div></div>' : '';
+  document.getElementById('verdict-detail').innerHTML = result.detail + cta;
+
+  // Aller vers la capture lead avant d'afficher le verdict
+  preparerCapture();
+  showScreen('screen-capture');
+}
+
+async function envoyerLead() {
+  const prenom = document.getElementById('inp-prenom').value.trim();
+  const tel = document.getElementById('inp-tel').value.trim();
+  if (!prenom || !tel) {
+    alert('Merci de renseigner votre prénom et votre numéro de téléphone.');
+    return;
+  }
+  const btn = document.getElementById('btn-rappel');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours...';
+  const n = NUISIBLES[currentNuisible];
+  const reponsesTxt = Object.values(selectedAnswers).map(qa => `• ${qa.q} → ${qa.a}`).join('\n');
+  const formData = new FormData();
+  formData.append('Prénom', prenom);
+  formData.append('Téléphone', tel);
+  formData.append('Nuisible', n.name);
+  formData.append('Verdict', analyseResult?.verdict || 'inconnu');
+  formData.append('Urgence', analyseResult?.urgence || 'inconnue');
+  formData.append('Réponses', reponsesTxt);
+  formData.append('Cadeau offert', n.cadeau.text);
+  formData.append('Source', 'Diagnostic Web ZAPEM');
+  formData.append('Date', new Date().toLocaleString('fr-FR'));
+  try {
+    formData.append('_subject', '🐛 Diagnostic nuisible ZAPEM — ' + (n.name || 'Nuisible'));
+    formData.append('_captcha', 'false');
+    const resp = await fetch('https://formsubmit.co/ajax/contact@zapem.fr', {
+      method: 'POST',
+      body: formData,
+      headers: { 'Accept': 'application/json' }
+    });
+    if (resp.ok) {
+      document.getElementById('succes-prenom').textContent = prenom;
+      if (analyseResult?.verdict !== 'sain') {
+        const cadeauEl = document.getElementById('succes-cadeau');
+        cadeauEl.style.display = 'block';
+        cadeauEl.innerHTML = `<strong>Votre cadeau :</strong> ${n.cadeau.icon} ${n.cadeau.text}`;
+      }
+      showScreen('screen-succes');
+    } else {
+      throw new Error('Erreur serveur');
+    }
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = 'Je veux être rappelé →';
+    alert('Une erreur est survenue. Appelez-nous directement au 06.21.02.89.34.');
+  }
+}
+
+
+function preparerCapture() {
+  const n = NUISIBLES[currentNuisible];
+  if (!n) return;
+  // Afficher le cadeau dans l'écran de capture
+  const cadeauEl = document.getElementById('capture-cadeau');
+  if (analyseResult && analyseResult.verdict !== 'sain') {
+    document.getElementById('capture-cadeau-icon').textContent = n.cadeau.icon;
+    document.getElementById('capture-cadeau-text').textContent = n.cadeau.text;
+    cadeauEl.style.display = 'flex';
+  } else {
+    cadeauEl.style.display = 'none';
+  }
+}
+
+async function soumettreEtVoirVerdict() {
+  const prenom = document.getElementById('inp-prenom').value.trim();
+  const tel = document.getElementById('inp-tel').value.trim();
+  if (!prenom || !tel) {
+    alert('Merci de renseigner votre prénom et votre numéro de téléphone.');
+    return;
+  }
+  const btn = document.getElementById('btn-voir-verdict');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours...';
+  
+  // Envoyer le lead en arrière-plan
+  const n = NUISIBLES[currentNuisible];
+  const reponsesTxt = Object.values(selectedAnswers).map(qa => `• ${qa.q} → ${qa.a}`).join('\n');
+  const formData = new FormData();
+  formData.append('Prénom', prenom);
+  formData.append('Téléphone', tel);
+  formData.append('Nuisible', n ? n.name : 'Inconnu');
+  formData.append('Verdict', analyseResult?.verdict || 'inconnu');
+  formData.append('Urgence', analyseResult?.urgence || 'inconnue');
+  formData.append('Réponses', reponsesTxt);
+  formData.append('Cadeau offert', n ? n.cadeau.text : '');
+  formData.append('Source', 'Diagnostic Web ZAPEM');
+  formData.append('Date', new Date().toLocaleString('fr-FR'));
+  formData.append('_subject', '🐛 Lead Diagnostic ZAPEM — ' + (n ? n.name : 'Nuisible'));
+  formData.append('_captcha', 'false');
+
+  try {
+    await fetch('https://formsubmit.co/ajax/contact@zapem.fr', {
+      method: 'POST',
+      body: formData,
+      headers: { 'Accept': 'application/json' }
+    });
+  } catch(e) { /* continuer même si erreur */ }
+  
+  // Afficher le verdict
+  afficherVerdictEcran(prenom);
+}
+
+function voirVerdictSansContact() {
+  afficherVerdictEcran(null);
+}
+
+function afficherVerdictEcran(prenom) {
+  showScreen('screen-verdict');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  currentNuisible = null;
+  selectedAnswers = {};
+  photoBase64 = null;
+  analyseResult = null;
+  showScreen('screen-home');
+}
+</script>
+<script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="ea6c929b-69ee-4aef-b408-9c9a48b22876";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+</body>
+</html>
